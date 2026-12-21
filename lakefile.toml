@@ -5,12 +5,12 @@ defaultTargets = ["ParseIt-Lemmas"]
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
-rev = "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+rev = "18769424d1fbdc9c879be31a1c59d2f3aa5622b1"
 
 [[require]]
 name = "ParseIt"
 git = "https://github.com/fgdorais/lean4-parseit"
-rev = "f53b3986c483c3907fc2a7606f7ecf0d3953f4fc"
+rev = "bdb9c8e25e0fab83ddd6eb2f53bf3402adf8b67b"
 
 [[lean_lib]]
 name = "ParseIt-Lemmas"

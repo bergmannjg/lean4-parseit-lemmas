@@ -38,7 +38,8 @@ theorem Spec.from_start {x : Parser ε ι τ α} {Q : α → Iter (α := ι) τ 
     : Triple x (fun s => s.it = it₀ ∧ s.rest = it) (fun a s => s.it = it₀ ∧ Q a s.rest) E :=
    Triple.intro (by
     have := Parser.of_wp_eq _ h it (by simp [IterWithProgress.refl])
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, pushResult, Parser.run,
+                Order.PredTrans.apply_mk]
     rintro s ⟨hit, rfl⟩
     revert this
     generalize x s.rest = r
@@ -53,7 +54,7 @@ theorem Spec.progress
       (fun _ => True) :=
   Triple.intro (by
     rintro ⟨s⟩ ⟨h1, rfl⟩
-    simp only [wp, WP.trans, pushResult]
+    simp only [wp, WP.trans, pushResult, Parser.run, Order.PredTrans.apply_mk]
     split
     next _ _ hp _ _ =>
       refine ⟨h1, ?_⟩
@@ -71,7 +72,7 @@ theorem Spec.default_parser [Iterators.Finite ι Id]
       (fun a s => s.it = it ∧ x s.it = .ok s.rest s.p a)
       (fun e => x it = .error e) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult, Order.PredTrans.apply_mk]
     rintro ⟨it, rest, p⟩ ⟨h₁, h₂⟩
     dsimp only at h₁ h₂ ⊢
     subst it rest
@@ -110,7 +111,7 @@ used, otherwise `q` is run from the same position. -/
           | .error _ => wp q post epost s) post epost :=
   Triple.intro (by
     simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, HOrElse.hOrElse, OrElse.orElse,
-      MonadExcept.orElse, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, IterWithProgress.trans]
+      MonadExcept.orElse, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, IterWithProgress.trans, Order.PredTrans.apply_mk]
     intro s
     cases p s.rest <;> simp [bind, pure])
 
@@ -145,7 +146,7 @@ either parser is propagated. -/
           epost s) post epost :=
   Triple.intro (by
     simp only [Order.PartialOrder.rel, WP.wp, WP.trans, SeqLeft.seqLeft, pushResult, Parser.run,
-      bind, pure]
+      bind, pure, Order.PredTrans.apply_mk]
     intro s
     generalize p s.rest = r
     cases r with
@@ -175,10 +176,10 @@ and of the iterator after `x`. -/
       (fun (a : (α × HasPos.Pos ι × HasPos.Pos ι)) s => s.it = it ∧
         post a.1 s ∧ a.2.1 = HasPos.pos it ∧ a.2.2 = HasPos.pos s.rest) epost :=
    Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro s ⟨hit, rfl, hpre⟩
     have := Triple.iff.mp h s hpre
-    simp only [WP.wp, WP.trans, Parser.run] at this
+    simp only [WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk] at this
     simp only [ParseIt.withSpan, bind, pure]
     revert this
     generalize x s.rest = r
@@ -243,13 +244,14 @@ annotated with `msg` at position `it`. -/
     dsimp only at h₁ h₂
     subst it₀ rest
     have := Triple.iff.mp h _ hpre
-    simp only [WP.wp, WP.trans, Parser.run] at this ⊢
+    simp only [WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk] at this ⊢
     rw [Progress.eq_refl p] at this ⊢
     simp only [ParseIt.withErrorMessage, bind, pure]
     revert this
     generalize x it = r
     cases r with
-    | ok => simp [Progress.refl]
+    | ok =>
+      simp [Progress.refl, pushResult]
     | error e => simpa using fun he => ⟨e, he, rfl⟩)
 
 /-- `lookAhead x` runs `x` without consuming input: on success the result of `x` is returned and the
@@ -266,6 +268,7 @@ position is reset to `it`. -/
     simp only [WP.wp, WP.trans, Parser.run] at this
     simp only [ParseIt.lookAhead, bind, pure]
     revert this
+    simp_all [pushResult, Order.PredTrans.apply_mk]
     generalize x s.rest = r
     cases r with
     | ok rest h' a => simpa [hit] using fun hpost => ⟨rest, _, hpost⟩
@@ -282,7 +285,7 @@ fails with `Error.unexpected it none`. -/
    Triple.intro (by
     simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
     rintro s ⟨hit, rfl⟩
-    simp only [ParseIt.notFollowedBy, bind, pure]
+    simp only [ParseIt.notFollowedBy, bind, pure, Order.PredTrans.apply_mk]
     cases x s.rest with
     | ok rest h a => simpa using ⟨rest, h, a, rfl⟩
     | error e => simpa [hit] using ⟨e, rfl⟩)
@@ -314,7 +317,7 @@ without consuming input otherwise. -/
           | .error _ => s.it = it ∧ s.rest = it ∧ a = default)
       (fun _ => False) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest
@@ -452,7 +455,7 @@ errors with `combine`, from left to right; when `ps` is empty, it is `Error.unex
           ps.map (fun q => q it) = (e₀ :: es).map (fun e' => (.error e' : Result ε it α)) ∧
           e = es.foldl combine e₀) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest

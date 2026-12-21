@@ -471,7 +471,7 @@ when `f t = none`. -/
                 ∧ Advanced s.rest s.it)
         (fun e => e = (Error.unexpected it none) ∨ ∃ (t : τ), f t = none ∧ e = (Error.unexpected it (some t))) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest
@@ -580,7 +580,7 @@ input if `tks` is non-empty; otherwise it fails with an `unexpected` error. -/
                 ∧ (tks ≠ #[] → Advanced s.rest s.it))
         (fun e => ∃ (it' : Iter (α := ι) τ) (t : Option τ), e = Error.unexpected it' t) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult, Order.PredTrans.apply_mk]
     rintro ⟨it₀, rest, p⟩ ⟨h₁, h₂⟩
     dsimp only at h₁ h₂ ⊢
     subst it₀ rest
@@ -617,7 +617,7 @@ input if `tks` is non-empty; otherwise it fails with an `unexpected` error. -/
                 ∧ (tks ≠ [] → Advanced s.rest s.it))
         (fun e => ∃ (it' : Iter (α := ι) τ) (t : Option τ), e = Error.unexpected it' t) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult, Order.PredTrans.apply_mk]
     rintro ⟨it₀, rest, p⟩ ⟨h₁, h₂⟩
     dsimp only at h₁ h₂ ⊢
     subst it₀ rest
@@ -641,7 +641,7 @@ input if `tks` is non-empty; otherwise it fails with an `unexpected` error. -/
         (fun e => e = (Error.unexpected it none) ∨ ∃ (t : τ), e = (Error.unexpected it (some t))) :=
   Triple.intro (by
     simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, ParseIt.endOfInput,
-                pushResult, pure]
+                pushResult, pure, Order.PredTrans.apply_mk]
     rintro s ⟨hit, rfl⟩
     generalize hr : nextToken s.rest _ _ = r
     rcases nextToken_of_eq _ _ _ _ hr with ⟨_, _, _, hx⟩ | hx <;> subst hx
@@ -664,7 +664,7 @@ input if `tks` is non-empty; otherwise it fails with an `unexpected` error. -/
         (fun _ => False) :=
   Triple.intro (by
     simp []
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest
@@ -691,7 +691,7 @@ consumed input whenever the result differs from `init`. -/
               → Advanced s.rest s.it))
         (fun _ => False) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest
@@ -713,7 +713,7 @@ theorem Spec.of_apply [Iterators.Finite ι Id] (x : Parser ε ι τ β) (it : It
     : Triple x (fun s => s.it = it ∧ s.rest = it)
         (fun b s => s.it = it ∧ x s.it = .ok s.rest s.p b ∧ Q b s) E :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult, Order.PredTrans.apply_mk]
     rintro ⟨it₀, rest, p⟩ ⟨h₁, h₂⟩
     dsimp only at h₁ h₂ ⊢
     subst it₀ rest

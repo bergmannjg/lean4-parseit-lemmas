@@ -121,11 +121,9 @@ and a progress proof. -/
 instance Result.instWP (it : Iter (α := ι) τ)
     : WP ((it' : Iter (α := ι) τ) → Progress it' it → ParseIt.Result ε it α) α
       ((it' : Iter (α := ι) τ) → Progress it' it → Prop) (ε → Prop)  where
-  wpTrans x := ⟨fun post epost s h => pushResult it post epost (x s h)⟩
-  wp_trans_monotone x := fun post post' epost epost' hepost hpost s h => by
-    cases hxs : x s h with
-    | ok s' h' a => simpa [hxs] using hpost a s' h'
-    | error el => simpa [hxs] using hepost el
+  trans x := Lean.Order.PredTrans.mk
+    (fun post epost s h => pushResult it post epost (x s h))
+    (fun hpost hepost => by simp_all [pushResult]; grind)
 
 /-- Parser state used in specifications: the iterator `it` where parsing started, the current
 iterator `rest`, and a proof that `rest` was reached from `it`. -/
@@ -150,11 +148,11 @@ def IterWithProgress.refl (it : Iter (α := ι) τ) :=
 postcondition on failure. -/
 instance Parser.instWP
     : WP (Parser ε ι τ α) α (IterWithProgress ι τ → Prop) (ε → Prop)  where
-  wpTrans x := ⟨fun post epost it => pushResult it.rest
+  trans x := Lean.Order.PredTrans.mk
+      (fun post epost it => pushResult it.rest
                 (fun a it' h' => post a (IterWithProgress.mk it.it it' (h'.trans it.p)))
-                epost (Parser.run x it.rest)⟩
-  wp_trans_monotone x := fun post post' epost epost' hepost hpost s => by
-    grind only [= pushResult.eq_def]
+                epost (Parser.run x it.rest))
+      (fun hpost hepost => by grind only [= pushResult.eq_def])
 
 /-- Extract the concrete behaviour of `x it` from a Hoare triple whose precondition holds at the
 initial state `IterWithProgress.refl it`. -/
@@ -163,16 +161,17 @@ theorem Parser.of_wp_eq
   (hp : pre (IterWithProgress.refl it))
     : match x it with | .ok s h a => post a (IterWithProgress.mk it s h) | .error e => epost e := by
   have := Triple.iff.mp h
-  simp only [Order.PartialOrder.rel, wp, WP.trans, pushResult, Parser.run] at this
+  simp only [Order.PartialOrder.rel, wp, WP.trans] at this
   have := this (IterWithProgress.mk it it (.refl it)) (by grind [IterWithProgress.refl])
-  split at this <;> simp_all
+  simp_all [Order.PredTrans.apply_mk, pushResult, Parser.run]
+  grind
 
 /-- `Parser` is a `WPMonad`: its weakest-precondition interpretation respects `pure` and `bind`. -/
 instance Parser.instWPMonad
     : WPMonad (Parser ε ι τ) ((it : IterWithProgress ι τ) → Prop) (ε → Prop) where
   toWP α := @Parser.instWP ε ι τ _ _
   pure_le_wp_pure x := fun post epost _ => by
-    simp [pure, wp, WP.trans, Parser.run]
+    simp [wp, WP.trans, pushResult, pure, Parser.run]
   bind_le_wp_bind x f := fun post epost it => by
-    simp only [wp, WP.trans, bind, Parser.run, pushResult, pure, Order.PartialOrder.rel]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, pushResult, Parser.run, bind, pure]
     grind

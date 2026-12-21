@@ -122,7 +122,7 @@ non-empty; otherwise it fails with an `unexpected` error annotated with `expecte
         (fun e => ∃ (it' : Iter (α := ι) Char) (t : Option Char),
           e = ((Error.addMessage (Error.unexpected it' t)) it s!"expected {repr tk}")) :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult]
+    simp only [Order.PartialOrder.rel, wp, WP.trans, Parser.run, pushResult, Order.PredTrans.apply_mk]
     rintro ⟨it₀, rest, p⟩ ⟨h₁, h₂⟩
     dsimp only at h₁ h₂ ⊢
     subst it₀ rest
@@ -287,7 +287,7 @@ input. Otherwise it fails with the error `e₁` of `cr *> lf` (a failed `cr` at 
               (Error.addMessage (Error.unexpected it t) it "expected line feed (U+000A)"))
               it "expected newline") :=
   Triple.intro (by
-    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run]
+    simp only [Order.PartialOrder.rel, WP.wp, WP.trans, Parser.run, Order.PredTrans.apply_mk]
     rintro ⟨sit, srest, sp⟩ ⟨hit, hrest⟩
     dsimp only at hit hrest ⊢
     subst hit hrest
